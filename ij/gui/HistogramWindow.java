@@ -52,8 +52,24 @@ public class HistogramWindow extends ImageWindow implements Measurements, Action
 	private Font font = new Font("SansSerif",Font.PLAIN,(int)(12*SCALE));
 	private boolean showBins;
 	private int col1, col2, row1, row2, row3, row4, row5;
-
 	    
+	public HistogramWindow(HistogramPlot plot, ImagePlus srcImp) {
+		super(plot);
+		srcImageID = srcImp.getID();
+		frame = plot.frame;
+		histogram = plot.histogram;
+		cal = plot.cal;
+		stats = plot.stats;
+		yMax = plot.yMax;
+		newMaxCount = plot.newMaxCount;
+		showBins = plot.showBins;
+		rgbMode = plot.rgbMode;
+		col1=plot.col1; col2=plot.col2; row1=plot.row1; row2=plot.row2;
+		row3=plot.row3; row4=plot.row4; row5=plot.row5;
+		if (list==null)
+			setup(srcImp);
+	}
+
 	/** Displays a histogram using the title "Histogram of ImageName". */
 	public HistogramWindow(ImagePlus imp) {
 		super(NewImage.createRGBImage("Histogram of "+imp.getShortTitle(), WIN_WIDTH, WIN_HEIGHT, 1, NewImage.FILL_WHITE));
@@ -206,7 +222,11 @@ public class HistogramWindow extends ImageWindow implements Measurements, Action
 		}
     }
     
-	public void setup() {setup(null);}
+	public void setup() {
+		setup(null);
+	}
+	
+	static int cnt = 0;
 
 	public void mouseMoved(int x, int y) {
 		ImageProcessor ip = this.imp!=null?this.imp.getProcessor():null;
@@ -220,6 +240,7 @@ public class HistogramWindow extends ImageWindow implements Measurements, Action
 			drawValueAndCount(ip, value, histogram[index]);
 		} else
 			drawValueAndCount(ip, Double.NaN, -1);
+		//if (cnt++==0) new ImagePlus("ip", ip.duplicate()).show();
 		this.imp.updateAndDraw();
 	}
 	
